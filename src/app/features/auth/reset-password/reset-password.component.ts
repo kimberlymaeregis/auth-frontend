@@ -9,7 +9,8 @@ import { AuthService } from '../../../core/services/auth.service';
    selector: 'app-reset-password',
    standalone: true,
    imports: [CommonModule, ReactiveFormsModule, RouterLink],
-   templateUrl: './reset-password.component.html'
+   templateUrl: './reset-password.component.html',
+   styleUrl: '../register/register.component.css',
 })
 export class ResetPasswordComponent implements OnInit {
    private fb = inject(FormBuilder);

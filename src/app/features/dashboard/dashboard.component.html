@@ -1,36 +1,535 @@
-<div class="dashboard">
-   <header class="dashboard-header">
-       <h1>Dashboard</h1>
-      
-       @if (currentUser(); as user) {
-           <div class="user-info">
-               <span>Welcome, {{ user.name }}!</span>
-               <button (click)="logout()" class="btn btn-secondary">
-                   Logout
-               </button>
-           </div>
-       }
-   </header>
+<div class="dashboard-container">
+  <!-- Decorative geometric background shapes (same as Login) -->
+  <div class="bg-shapes" aria-hidden="true">
+    <span class="shape shape-pill-1"></span>
+    <span class="shape shape-pill-2"></span>
+    <span class="shape shape-pill-outline"></span>
+    <span class="shape shape-lines"></span>
+  </div>
 
+  <div class="dashboard-shell">
+    <!-- Top Glassmorphic Navbar -->
+    <header class="glass-card dashboard-header">
+      <div class="header-left">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="bar-tall"></span>
+          <span class="bar-stack">
+            <span class="dot"></span>
+            <span class="bar-short"></span>
+          </span>
+        </div>
+        <h1 class="brand-title">
+          @if (activeTab() === 'overview') {
+            Dashboard
+          } @else if (activeTab() === 'tasks') {
+            Task Management
+          } @else {
+            User Management
+          }
+        </h1>
 
-   <main class="dashboard-content">
-       <div class="welcome-card">
-           <h2>Welcome to Your Dashboard</h2>
-           @if (currentUser(); as user) {
-               <p>You are logged in as <strong>{{ user.email }}</strong></p>
-               <p>Account created: {{ user.createdAt | date:'medium' }}</p>
-           }
-       </div>
+        <nav class="nav-tabs">
+          <button
+            type="button"
+            class="nav-tab"
+            [class.active]="activeTab() === 'overview'"
+            (click)="setTab('overview')"
+          >
+            Overview
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            [class.active]="activeTab() === 'tasks'"
+            (click)="setTab('tasks')"
+          >
+            Tasks
+          </button>
+          @if (isAdmin()) {
+            <button
+              type="button"
+              class="nav-tab"
+              [class.active]="activeTab() === 'users'"
+              (click)="setTab('users')"
+            >
+              User Management
+            </button>
+          }
+        </nav>
+      </div>
 
+      @if (currentUser(); as user) {
+        <div class="user-info">
+          <span class="user-greeting">
+            <strong>{{ user.name }}</strong> · {{ isAdmin() ? 'Admin' : 'User' }}
+          </span>
+          <button type="button" (click)="logout()" class="btn-ghost btn-sm">
+            Logout
+          </button>
+        </div>
+      }
+    </header>
 
-       <div class="info-card">
-           <h3>Your Authentication Status</h3>
-           <ul>
-               <li>✓ JWT Token stored securely</li>
-               <li>✓ Email verified</li>
-               <li>✓ Protected routes working</li>
-               <li>✓ Automatic token attachment</li>
-           </ul>
-       </div>
-   </main>
+    <!-- OVERVIEW TAB -->
+    @if (activeTab() === 'overview') {
+      <main class="overview-grid">
+        <section class="glass-card">
+          <h2 class="section-title">Welcome to Your <span class="title-accent">Dashboard</span></h2>
+          <div class="welcome-divider"></div>
+
+      @if (currentUser(); as user) {
+            <p class="meta-line">You are logged in as <strong>{{ user.email }}</strong></p>
+            <p class="meta-line">Role: <strong>{{ isAdmin() ? 'Admin' : 'User' }}</strong></p>
+            <p class="meta-line">Age: {{ user.age ?? 'Not set' }}</p>
+            <p class="meta-line">Account created: {{ user.createdAt | date:'medium' }}</p>
+          }
+
+          <div class="quick-stats">
+            <div class="stat-pill">
+              <span class="stat-value">{{ totalCount() }}</span>
+              <span class="stat-label">Total Tasks</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-value">{{ pendingCount() }}</span>
+              <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-value">{{ doneCount() }}</span>
+              <span class="stat-label">Done</span>
+            </div>
+          </div>
+
+          <div class="form-buttons">
+            <button type="button" class="btn-gradient btn-sm" (click)="setTab('tasks')">
+              Open Tasks
+            </button>
+            @if (isAdmin()) {
+              <button type="button" class="btn-ghost btn-sm" (click)="setTab('users')">
+                Manage Users
+              </button>
+            }
+          </div>
+        </section>
+
+        <section class="glass-card">
+          <h3 class="section-subtitle">Your Authentication Status</h3>
+          <ul class="status-list">
+            <li><span class="check-dot">✓</span> JWT Token stored securely</li>
+            <li><span class="check-dot">✓</span> Email verified</li>
+            <li><span class="check-dot">✓</span> Protected routes working</li>
+            <li><span class="check-dot">✓</span> Automatic token attachment</li>
+          </ul>
+        </section>
+      </main>
+    }
+
+    <!-- TASKS TAB (My Tasks for User / All Tasks for Admin) -->
+    @if (activeTab() === 'tasks') {
+      <main class="glass-card tasks-panel">
+        <div class="tasks-top">
+          <div>
+            <h2 class="section-title">
+              {{ isAdmin() ? 'All' : 'My' }} <span class="title-accent">Tasks</span>
+            </h2>
+            <p class="tasks-summary">
+              {{ totalCount() }} total · {{ pendingCount() }} Pending · {{ doneCount() }} Done
+              @if (isAdmin()) {
+                · {{ disabledCount() }} Disabled
+              }
+            </p>
+          </div>
+
+          <div class="tasks-top-actions">
+            <button type="button" class="btn-gradient btn-sm" (click)="openNewTask()">
+              + New Task
+            </button>
+            <button type="button" class="btn-ghost btn-sm" (click)="loadTasks()" [disabled]="isLoadingTasks()">
+              {{ isLoadingTasks() ? 'Refreshing...' : 'Refresh' }}
+            </button>
+          </div>
+        </div>
+
+        @if (successMessage()) {
+          <div class="alert alert-success">{{ successMessage() }}</div>
+        }
+        @if (errorMessage()) {
+          <div class="alert alert-error">{{ errorMessage() }}</div>
+        }
+
+        <!-- Create / Edit Task Form -->
+        @if (showCreateForm() || editingTaskId() !== null) {
+          <form [formGroup]="taskForm" (ngSubmit)="submitTask()" class="task-form-box">
+            <h3 class="form-heading">
+              {{ editingTaskId() !== null ? 'Edit Task' : 'Create New Task' }}
+            </h3>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="task-title">Title</label>
+                <input
+                  id="task-title"
+                  type="text"
+                  formControlName="title"
+                  placeholder="Complete Module 11"
+                  [class.error]="tf.title.touched && tf.title.invalid"
+                />
+                @if (tf.title.touched && tf.title.invalid) {
+                  <small class="error-message">Title is required (2–140 characters)</small>
+                }
+              </div>
+
+              <div class="form-group">
+                <label for="task-priority">Priority</label>
+                <select id="task-priority" formControlName="priority">
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="task-due">Due Date (optional)</label>
+                <input id="task-due" type="date" formControlName="dueDate" />
+              </div>
+
+              @if (isAdmin()) {
+                <div class="form-group">
+                  <label for="task-assign">Assign To</label>
+                  <select id="task-assign" formControlName="userId">
+                    @for (u of users(); track u.id) {
+                      <option [value]="u.id">{{ u.name }} ({{ u.role }})</option>
+                    }
+                  </select>
+                </div>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="task-desc">Description (optional)</label>
+              <textarea
+                id="task-desc"
+                rows="2"
+                formControlName="description"
+                placeholder="Add task details..."
+              ></textarea>
+            </div>
+
+            <div class="form-buttons">
+              <button type="submit" class="btn-gradient btn-sm" [disabled]="isSaving()">
+                @if (isSaving()) {
+                  Saving...
+                } @else {
+                  {{ editingTaskId() !== null ? 'Save Changes' : 'Create Task' }}
+                }
+              </button>
+              <button type="button" class="btn-ghost btn-sm" (click)="cancelForm()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        }
+
+        <!-- Search & Filters -->
+        <div class="filters-bar">
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Search tasks..."
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+          />
+
+          <div class="filter-chips">
+            <button type="button" class="chip" [class.active]="statusFilter() === 'All'" (click)="statusFilter.set('All')">
+              All
+            </button>
+            <button type="button" class="chip" [class.active]="statusFilter() === 'Pending'" (click)="statusFilter.set('Pending')">
+              Pending
+            </button>
+            <button type="button" class="chip" [class.active]="statusFilter() === 'Done'" (click)="statusFilter.set('Done')">
+              Done
+            </button>
+
+            <select class="priority-select" [value]="priorityFilter()" (change)="priorityFilter.set($any($event.target).value)">
+              <option value="All">All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+
+            @if (isAdmin()) {
+              <select class="priority-select" [value]="userFilter()" (change)="userFilter.set($any($event.target).value)">
+                <option value="All">All Users</option>
+                @for (u of users(); track u.id) {
+                  <option [value]="u.id">{{ u.name }}</option>
+                }
+              </select>
+
+              <select class="priority-select" [value]="stateFilter()" (change)="stateFilter.set($any($event.target).value)">
+                <option value="All">All States</option>
+                <option value="Active">Active Only</option>
+                <option value="Disabled">Disabled Only</option>
+              </select>
+            }
+          </div>
+        </div>
+
+        <!-- Tasks Table -->
+        @if (filteredTasks().length === 0) {
+          <div class="empty-state">
+            No tasks found. Create a new task to get started.
+          </div>
+        } @else {
+          <div class="table-wrap">
+            <table class="tasks-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Task</th>
+                  @if (isAdmin()) {
+                    <th>Assignee</th>
+                  }
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Due</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (task of filteredTasks(); track task.id) {
+                  <tr>
+                    <td class="muted">#{{ task.id }}</td>
+                    <td>
+                      <div class="task-title-cell" [class.done-text]="task.status === 'Done'">
+                        {{ task.title }}
+                      </div>
+                      @if (task.description) {
+                        <div class="task-desc-cell">{{ task.description }}</div>
+                      }
+                    </td>
+                    @if (isAdmin()) {
+                      <td>
+                        <div class="task-title-cell">{{ task.user?.name || '—' }}</div>
+                       @if (task.user?.email; as email) {
+                     <div class="task-desc-cell">{{ email }}</div>
+                      }
+                      </td>
+                    }
+                    <td>
+                      <span class="badge" [class]="'badge-' + task.priority.toLowerCase()">
+                        {{ task.priority }}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        class="badge"
+                        [class.badge-done]="task.status === 'Done' && !task.isDisabled"
+                        [class.badge-pending]="task.status === 'Pending' && !task.isDisabled"
+                        [class.badge-high]="task.isDisabled"
+                      >
+                        {{ task.status }}{{ task.isDisabled ? ' · Disabled' : '' }}
+                      </span>
+                    </td>
+                    <td class="muted">{{ task.dueDate ? (task.dueDate | date:'yyyy-MM-dd') : '—' }}</td>
+                    <td>
+                      <div class="row-actions">
+                        <button
+                          type="button"
+                          class="btn-gradient btn-xs"
+                          [disabled]="task.isDisabled"
+                          (click)="toggleDone(task)"
+                        >
+                          {{ task.status === 'Pending' ? 'Mark Done' : 'Reopen' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-ghost btn-xs"
+                          [disabled]="task.isDisabled"
+                          (click)="openEditTask(task)"
+                        >
+                          Edit
+                        </button>
+                        @if (isAdmin()) {
+                          <button type="button" class="btn-ghost btn-xs" (click)="toggleDisableTask(task)">
+                            {{ task.isDisabled ? 'Enable' : 'Disable' }}
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </main>
+    }
+
+    <!-- USER MANAGEMENT TAB (Admin Only) -->
+    @if (activeTab() === 'users' && isAdmin()) {
+      <main class="glass-card tasks-panel">
+        <div class="tasks-top">
+          <div>
+            <h2 class="section-title">Directory &amp; <span class="title-accent">Role Controls</span></h2>
+            <p class="tasks-summary">
+              {{ users().length }} total · {{ adminCount() }} Admin · {{ disabledUsersCount() }} Disabled
+            </p>
+          </div>
+
+          <div class="tasks-top-actions">
+            <button type="button" class="btn-gradient btn-sm" (click)="showAddUserForm.set(!showAddUserForm())">
+              {{ showAddUserForm() ? 'Close Form' : 'Add User' }}
+            </button>
+            <button type="button" class="btn-ghost btn-sm" (click)="loadUsers()" [disabled]="isLoadingUsers()">
+              {{ isLoadingUsers() ? 'Refreshing...' : 'Refresh List' }}
+            </button>
+          </div>
+        </div>
+
+        @if (successMessage()) {
+          <div class="alert alert-success">{{ successMessage() }}</div>
+        }
+        @if (errorMessage()) {
+          <div class="alert alert-error">{{ errorMessage() }}</div>
+        }
+
+        <!-- Create New User Form -->
+        @if (showAddUserForm()) {
+          <form [formGroup]="userForm" (ngSubmit)="createUser()" class="task-form-box">
+            <h3 class="form-heading">Create New User</h3>
+            <p class="tasks-summary" style="margin-bottom: 1rem;">
+              New users added here are automatically verified and ready to sign in.
+            </p>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="user-name">Full Name</label>
+                <input id="user-name" type="text" formControlName="name" placeholder="Jane Doe" />
+              </div>
+
+              <div class="form-group">
+                <label for="user-email">Email</label>
+                <input id="user-email" type="email" formControlName="email" placeholder="jane@example.com" />
+              </div>
+
+              <div class="form-group">
+                <label for="user-pass">Password</label>
+                <input id="user-pass" type="password" formControlName="password" placeholder="Min 8 chars" />
+              </div>
+
+              <div class="form-group">
+                <label for="user-role">Role</label>
+                <select id="user-role" formControlName="role">
+                  <option value="User">User</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="max-width: 180px;">
+              <label for="user-age">Age (optional)</label>
+              <input id="user-age" type="number" formControlName="age" placeholder="24" />
+            </div>
+
+            <div class="form-buttons">
+              <button type="submit" class="btn-gradient btn-sm" [disabled]="isSaving()">
+                {{ isSaving() ? 'Creating...' : 'Create User' }}
+              </button>
+              <button type="button" class="btn-ghost btn-sm" (click)="showAddUserForm.set(false)">
+                Cancel
+              </button>
+            </div>
+          </form>
+        }
+
+        <!-- Search & Role Filters -->
+        <div class="filters-bar">
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Search by name or email..."
+            [value]="userSearch()"
+            (input)="userSearch.set($any($event.target).value)"
+          />
+
+          <div class="filter-chips">
+            <button type="button" class="chip" [class.active]="userRoleFilter() === 'All'" (click)="userRoleFilter.set('All')">
+              All
+            </button>
+            <button type="button" class="chip" [class.active]="userRoleFilter() === 'Admin'" (click)="userRoleFilter.set('Admin')">
+              Admins
+            </button>
+            <button type="button" class="chip" [class.active]="userRoleFilter() === 'User'" (click)="userRoleFilter.set('User')">
+              Users
+            </button>
+            <button type="button" class="chip" [class.active]="userRoleFilter() === 'Disabled'" (click)="userRoleFilter.set('Disabled')">
+              Disabled
+            </button>
+          </div>
+        </div>
+
+        <!-- Users Table -->
+        @if (filteredUsers().length === 0) {
+          <div class="empty-state">No users match your current filter.</div>
+        } @else {
+          <div class="table-wrap">
+            <table class="tasks-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>User</th>
+                  <th>Status</th>
+                  <th>Role</th>
+                  <th>Joined</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (u of filteredUsers(); track u.id) {
+                  <tr>
+                    <td class="muted">#{{ u.id }}</td>
+                    <td>
+                      <div class="task-title-cell">
+                        {{ u.name }}
+                        @if (currentUser()?.id === u.id) {
+                          <span class="muted">(You)</span>
+                        }
+                      </div>
+                      <div class="task-desc-cell">{{ u.email }}</div>
+                    </td>
+                    <td>
+                      <span class="badge" [class.badge-done]="u.isActive" [class.badge-high]="!u.isActive">
+                        Verified · {{ u.isActive ? 'Active' : 'Disabled' }}
+                      </span>
+                    </td>
+                    <td>
+                      <select
+                        class="priority-select"
+                        [value]="u.role"
+                        [disabled]="currentUser()?.id === u.id"
+                        (change)="changeUserRole(u, $any($event.target).value)"
+                      >
+                        <option value="User">User</option>
+                        <option value="Admin">Admin</option>
+                      </select>
+                    </td>
+                    <td class="muted">{{ u.createdAt | date:'mediumDate' }}</td>
+                    <td>
+                      @if (currentUser()?.id === u.id) {
+                        <span class="muted">Protected</span>
+                      } @else {
+                        <button type="button" class="btn-ghost btn-xs" (click)="toggleUserActive(u)">
+                          {{ u.isActive ? 'Disable' : 'Enable' }}
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </main>
+    }
+  </div>
 </div>

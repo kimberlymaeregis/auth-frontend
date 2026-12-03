@@ -51,6 +51,22 @@
 
 
                <div class="form-group">
+  <label for="age">Age (optional)</label>
+  <input
+    id="age"
+    type="number"
+    formControlName="age"
+    placeholder="21"
+    min="1"
+    max="150"
+    [class.is-invalid]="f.age.touched && f.age.invalid"
+  />
+  @if (f.age.touched && f.age.invalid) {
+    <small class="error-text">Please enter a valid age between 1 and 150.</small>
+  }
+</div>
+
+               <div class="form-group">
                    <label for="password">Password</label>
                    <input
                        type="password"

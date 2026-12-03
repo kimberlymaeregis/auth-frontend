@@ -23,13 +23,13 @@ export class RegisterComponent {
    registerForm = this.fb.group({
        name: ['', [Validators.required, Validators.minLength(2)]],
        email: ['', [Validators.required, Validators.email]],
+       age: [null as number | null, [Validators.min(1), Validators.max(150)]],
        password: ['', [
            Validators.required,
            Validators.minLength(8),
            Validators.pattern(/^(?=.*[A-Za-z])(?=.*\d)/)
        ]],
-       confirmPassword: ['', Validators.required],
-       age: [null, [Validators.min(13), Validators.max(120)]]
+       confirmPassword: ['', Validators.required]
    });
 
 
@@ -53,16 +53,20 @@ export class RegisterComponent {
        }
 
 
-       this.authService.register({ name: name!, email: email!, password: password!, age: age || undefined })
-           .subscribe({
-               next: (response) => {
-                   this.successMessage = response.message;
-                   this.registerForm.reset();
-               },
-               error: (error) => {
-                   console.error('Registration failed:', error);
-               }
-           });
+       this.authService.register({
+           name: name!,
+           email: email!,
+           password: password!,
+           age: age !== null && age !== undefined ? Number(age) : undefined
+       }).subscribe({
+           next: (response) => {
+               this.successMessage = response.message;
+               this.registerForm.reset();
+           },
+           error: (error) => {
+               console.error('Registration failed:', error);
+           }
+       });
    }
 
 
