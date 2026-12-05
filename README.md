@@ -261,6 +261,80 @@ I would follow the same pattern: add a `profile` feature folder with a standalon
 
 It combines separate systems into one working application: an Angular client and a Node.js API communicating over REST with JSON, using JWT for authentication, shared data shapes (TypeScript interfaces matching backend DTOs), CORS configuration, and an email service for verification and password reset. Getting these parts to work together end to end is the core of integration.
 
-## Author
 
-Your Name, your course and section
+
+MODULE 12 
+
+# Angular 21 Auth & Task Management Frontend
+
+A modern Angular 21 standalone-component frontend with dark-purple glassmorphic UI, JWT authentication, role-based dashboards, and task management.
+
+## Live Demo
+- **App:** https://auth-frontend-ten-self.vercel.app
+- **Backend API:** https://professional-boilerplate-454d.onrender.com
+
+## Features
+- **Login & Registration** (with optional `Age` field, password validation, and confirm password check)
+- **Email Verification** (`/verify-email` token handling)
+- **Forgot & Reset Password** (`/forgot-password` and `/reset-password` flows)
+- **Protected Dashboard** with role-based tabs:
+  - **Overview:** User profile summary (`email`, `role`, `age`, `account created`) and live task stats (`Total`, `Pending`, `Done`)
+  - **Tasks:** Create, edit, mark done/reopen, search, and filter tasks (plus Admin task assignment, user/state filters, and enable/disable controls)
+  - **User Management (Admin Only):** View user directory, create pre-verified users, update roles (`User` / `Admin`), and enable/disable accounts
+- **JWT Token Management** (automatic token attachment via HTTP interceptor, `localStorage` persistence, and route guards)
+- **Reactive Forms** with inline validation feedback
+- **Modern Angular** (Standalone Components, `@if` / `@for` control flow, and Signals)
+
+## Tech Stack
+- **Framework:** Angular 21
+- **Language:** TypeScript
+- **Reactivity & State:** Angular Signals (`signal`, `computed`) + RxJS
+- **Routing & HTTP:** Angular Router (with Auth Guards) + `HttpClient` Interceptors
+- **Forms:** Angular Reactive Forms
+
+## Screenshots
+> Add your screenshots to a `screenshots/` folder in the repository and update the filenames below:
+
+- **Login Page:**
+  [screenshots/login.png]
+- **Registration Page:**
+  [screenshots/register.png]
+- **Forgot / Reset Password:**
+  [screenshots/forgot-password.png]
+- **Dashboard Overview:**
+  [screenshots/dashboard.png]
+- **Task Management:**
+  [screenshots/tasks.png]
+- **User Management (Admin):**
+  [screenshots/users.png]
+
+## Setup Instructions
+1. Clone the repository:
+   ```bash
+   git clone (https://github.com/kimberlymaeregis/auth-frontend.git)
+   cd auth-frontend
+
+Install dependencies:
+
+Bash
+npm install
+Configure API URLs:
+
+Development: src/environments/environment.ts (http://localhost:3001/api)
+
+Production: src/environments/environment.prod.ts (https://professional-boilerplate-454d.onrender.com/api)
+
+Start the development server:
+
+Bash
+ng serve
+Open http://localhost:4200 in your browser.
+
+Build for production (dist/auth-frontend/browser):
+
+Bash
+npm run build
+Deployment
+Frontend: Deployed on Vercel (https://auth-frontend-ten-self.vercel.app) with output directory dist/auth-frontend/browser
+
+Backend API: Connects to the Express + TypeORM API on Render (https://professional-boilerplate-454d.onrender.com)
