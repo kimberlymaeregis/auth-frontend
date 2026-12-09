@@ -1,12 +1,12 @@
-// task.service.ts
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { SaveTaskPayload, TaskItem } from './task.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class TaskService {
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:3001/api/tasks'; // match your AuthService base URL
+  private baseUrl = `${environment.apiUrl}/tasks`;
 
   getMyTasks() {
     return this.http.get<TaskItem[]>(this.baseUrl);
@@ -25,11 +25,10 @@ export class TaskService {
   }
 
   getAllTasksAdmin() {
-  return this.http.get<TaskItem[]>(`${this.baseUrl}/admin/all`);
-}
+    return this.http.get<TaskItem[]>(`${this.baseUrl}/admin/all`);
+  }
 
-toggleDisableAdmin(id: number) {
-  return this.http.patch<TaskItem>(`${this.baseUrl}/admin/${id}/toggle-disable`, {});
-}
-
+  toggleDisableAdmin(id: number) {
+    return this.http.patch<TaskItem>(`${this.baseUrl}/admin/${id}/toggle-disable`, {});
+  }
 }
