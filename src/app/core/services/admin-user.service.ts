@@ -1,6 +1,6 @@
+// admin-user.service.ts
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
 
 export type UserRole = 'User' | 'Admin';
 
@@ -26,7 +26,7 @@ export interface CreateAdminUserPayload {
 @Injectable({ providedIn: 'root' })
 export class AdminUserService {
   private http = inject(HttpClient);
-  private baseUrl = `${environment.apiUrl}/admin/users`;
+  private baseUrl = 'http://localhost:3001/api/admin/users'; // match your AuthService host/port
 
   getUsers() {
     return this.http.get<AdminUserItem[]>(this.baseUrl);
