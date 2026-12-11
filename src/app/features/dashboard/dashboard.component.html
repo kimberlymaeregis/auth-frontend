@@ -81,6 +81,8 @@
             <p class="meta-line">You are logged in as <strong>{{ user.email }}</strong></p>
             <p class="meta-line">Role: <strong>{{ isAdmin() ? 'Admin' : 'User' }}</strong></p>
             <p class="meta-line">Age: {{ user.age ?? 'Not set' }}</p>
+            <p class="meta-line">Gender: {{ user.gender ?? 'Not set' }}</p>
+            <p class="meta-line">Phone Number: {{ user.phonenumber ?? 'Not set' }}</p>
             <p class="meta-line">Account created: {{ user.createdAt | date:'medium' }}</p>
           }
 

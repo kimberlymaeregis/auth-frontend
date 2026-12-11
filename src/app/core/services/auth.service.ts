@@ -11,6 +11,8 @@ export interface User {
    name: string;
    email: string;
    age?: number | null;
+   gender?: string | null;
+   phonenumber: string;
    role?: string;
    isActive: boolean;
    createdAt: string;
@@ -28,6 +30,8 @@ export interface RegisterRequest {
    email: string;
    password: string;
    age?: number;
+   gender?: string;
+   phonenumber: string;
 }
 
 

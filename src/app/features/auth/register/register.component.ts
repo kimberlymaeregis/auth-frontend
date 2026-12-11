@@ -24,6 +24,8 @@ export class RegisterComponent {
        name: ['', [Validators.required, Validators.minLength(2)]],
        email: ['', [Validators.required, Validators.email]],
        age: [null as number | null, [Validators.min(1), Validators.max(150)]],
+       gender: [''], 
+       phonenumber: ['', [Validators.required, Validators.pattern(/^\+?[1-9]\d{1,14}$/)]],   
        password: ['', [
            Validators.required,
            Validators.minLength(8),
@@ -44,7 +46,7 @@ export class RegisterComponent {
        }
 
 
-       const { name, email, password, confirmPassword, age } = this.registerForm.value;
+       const { name, email, password, confirmPassword, age, gender, phonenumber} = this.registerForm.value;
 
 
        if (password !== confirmPassword) {
@@ -57,7 +59,9 @@ export class RegisterComponent {
            name: name!,
            email: email!,
            password: password!,
-           age: age !== null && age !== undefined ? Number(age) : undefined
+           age: age !== null && age !== undefined ? Number(age) : undefined,
+           gender: gender || undefined,
+           phonenumber: phonenumber!
        }).subscribe({
            next: (response) => {
                this.successMessage = response.message;
